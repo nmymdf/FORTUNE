@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='v1.0';
+var VER='v1.1';
 var Q=window.QIAN;
 var CATS=['工作','財運','健康','感情','出門','其他'];
 var VL=['不宜','待時','宜'];
@@ -41,12 +41,13 @@ function back(){
   if(cur==='home'||cur==='splash')return false;
   var to=stack.pop()||'home';
   if(cur==='result'&&fromFlow){to='home';stack=[]}
-  if(['shake','got','jiao'].indexOf(to)>=0){to='cat';while(stack.length&&stack[stack.length-1]!=='home')stack.pop()}
+  if(cur==='today'){to='home';stack=[]}
+  if(['shake','got','jiao'].indexOf(to)>=0){to=mode==='today'?'home':'cat';while(stack.length&&stack[stack.length-1]!=='home')stack.pop()}
   show(to,false);return true;
 }
 window.goBack=function(){return back()?'true':'false'};
 $$('.back').forEach(function(b){b.onclick=back});
-$$('[data-go]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-go');if(g==='home'){stack=[];show('home',false)}else show(g)}});
+$$('[data-go]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-go');if(g==='home'){stack=[];show('home',false)}else if(g==='today'){startToday()}else show(g)}});
 
 /* ---------- 開啟畫面 ---------- */
 var splashDone=false;
@@ -65,14 +66,16 @@ var WK='日一二三四五六';
 function vl(ci,v){return ci===2?VL_H[v]:VL[v]}
 
 /* ---------- 求籤流程 ---------- */
-var askCat=0,drawn=0,busy=false,fromFlow=false;
+var askCat=0,drawn=0,busy=false,fromFlow=false,mode='ask';
 var grid=$('cat-grid');
 CATS.forEach(function(c,i){var b=document.createElement('button');b.className='cat-btn serif';b.textContent=c;
-  b.onclick=function(){askCat=i;show('shake')};grid.appendChild(b)});
+  b.onclick=function(){askCat=i;mode='ask';show('shake')};grid.appendChild(b)});
 
 var onShow={};
 onShow.shake=function(){
-  $('pray-text').innerHTML='心中默念所問之事<br><b>'+CATS[askCat]+'</b>';
+  var d=new Date();
+  if(mode==='today'){$('shake-title').textContent='今日運勢';$('pray-text').innerHTML=(d.getMonth()+1)+'/'+d.getDate()+'　星期'+WK[d.getDay()]+'<br><b>誠心祈求今日平安</b>';$('btn-shake').textContent='求今日籤'}
+  else{$('shake-title').textContent='求籤';$('pray-text').innerHTML='心中默念所問之事<br><b>'+CATS[askCat]+'</b>';$('btn-shake').textContent='搖籤'}
   $('stick-out').className='stick-out';$('tong').className='tong';
   $('btn-shake').style.visibility='visible';$('shake-hint').textContent='搖一搖手機，或按下面按鈕';
 };
@@ -80,15 +83,25 @@ function doShake(){
   if(busy||cur!=='shake')return;busy=true;
   $('btn-shake').style.visibility='hidden';$('shake-hint').textContent='誠心祈求中……';
   $('tong').classList.add('shaking');rattle(1.8);vibrate(1700);
-  drawn=rnd(100)+1;
+  drawn=mode==='today'?todayN(new Date()):rnd(100)+1;
+  if(mode==='today')try{localStorage.setItem('gy_today',dkey(new Date()))}catch(e){}
   setTimeout(function(){
     $('tong').classList.remove('shaking');
     $('stick-out').classList.add('fly');knock(ac()?AC.currentTime:0,300,.8);vibrate(80);
-    setTimeout(function(){busy=false;show('got')},1100);
+    setTimeout(function(){busy=false;gotDone=false;show('got')},1100);
   },1900);
 }
 $('btn-shake').onclick=doShake;
-onShow.got=function(){$('got-num').textContent='第'+cnum(drawn)+'籤'};
+onShow.got=function(){
+  $('got-num').textContent='第'+cnum(drawn)+'籤';
+  var img=document.querySelector('.got-stick img');img.style.animation='none';void img.offsetWidth;img.style.animation='';
+  if(mode==='today'){$('got-title').textContent='今日運勢';$('got-label').textContent=gotDone?'今日已求得':'今日之籤';$('got-hint').textContent=gotDone?'每天一支，明天可以再求':'這是你今天的籤';$('btn-got').textContent='看今日運勢';$('btn-got').onclick=function(){stack=['home'];show('today',false)}}
+  else{$('got-title').textContent='得籤';$('got-label').textContent='';$('got-hint').textContent='請擲筊，請示神明是否應允';$('btn-got').textContent='擲筊請示';$('btn-got').onclick=function(){show('jiao')}}
+};
+var gotDone=false;
+function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function startToday(){mode='today';var d=new Date();var done=false;try{done=localStorage.getItem('gy_today')===dkey(d)}catch(e){}
+  if(done){gotDone=true;drawn=todayN(d);show('got')}else{gotDone=false;show('shake')}}
 
 /* 擲筊 */
 var J={flat:'img/jiao_flat.webp',round:'img/jiao_round.webp'};
@@ -124,7 +137,7 @@ function fillHead(q,pre){
   $(pre+'-no').textContent='第'+cnum(q.n)+'籤';
   var g=$(pre+'-grade');g.textContent=q.g;g.className='res-grade g-'+q.g;
   $(pre+'-title').textContent=q.t;
-  $(pre+'-poem').innerHTML=q.p.join('<br>');
+  $(pre+'-poem').innerHTML=q.p.map(function(l){return '<span>'+l+'</span>'}).join('');
 }
 function openResult(n,ci,flow,ts){
   var q=Q[n-1];fromFlow=!!flow;
@@ -136,7 +149,7 @@ function openResult(n,ci,flow,ts){
   $('res-mean').textContent=q.m;
   $('res-sy').innerHTML=q.sy.join('<br>');
   $('res-story').textContent=q.st;
-  var h='';q.c.forEach(function(c,i){h+='<div class="cat-row"><div class="cat-name">'+CATS[i]+'</div><div><span class="cat-chip bg'+c[0]+'">'+vl(i,c[0])+'</span><div class="cat-text">'+c[1]+'</div></div></div>'});
+  var h='';q.c.forEach(function(c,i){h+='<div class="cat-row"><div class="cat-name">'+CATS[i]+'</div><div class="cat-body"><span class="cat-chip bg'+c[0]+'">'+vl(i,c[0])+'</span><div class="cat-text">'+c[1]+'</div></div></div>'});
   $('res-cats').innerHTML=h;
   $('res-btns').style.display='';
   if(flow){saveRecord(n,ci);stack=['home']}
@@ -167,10 +180,10 @@ function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 function saveRecord(n,ci){var a=load();a.unshift({id:Date.now()+''+rnd(1000),ts:Date.now(),n:n,c:ci});store(a)}
 var sel={};
 function renderRec(){
-  var a=load(),L=$('rec-list');
+  var a=load(),L=$('rec-list');var ids={};a.forEach(function(r){ids[r.id]=1});Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
   if(!a.length){L.innerHTML='<div class="empty">還沒有抽籤紀錄<br>求籤之後會自動記在這裡</div>'}
   else{var h='';a.forEach(function(r){var q=Q[r.n-1];var on=sel[r.id];
-    h+='<div class="rec" data-id="'+r.id+'"><div class="rec-ck'+(on?' on':'')+'" data-ck="'+r.id+'">'+(on?'✓':'')+'</div><div class="rec-main" data-open="'+r.id+'"><div class="rec-l1">'+fmtDate(new Date(r.ts))+'</div><div class="rec-l2 serif">'+CATS[r.c]+'　第'+cnum(r.n)+'籤<span class="chip g-'+q.g+'">'+q.g+'</span></div></div><div class="rec-go" data-open="'+r.id+'">›</div></div>'});
+    h+='<div class="rec" data-id="'+r.id+'"><div class="rec-ck'+(on?' on':'')+'" data-ck="'+r.id+'">'+(on?'✓':'')+'</div><div class="rec-main" data-open="'+r.id+'"><div class="rec-l1">'+fmtDate(new Date(r.ts))+'<span class="chip g-'+q.g+'">'+q.g+'</span></div><div class="rec-l2 serif">'+CATS[r.c]+'　第'+cnum(r.n)+'籤</div></div><div class="rec-go" data-open="'+r.id+'">›</div></div>'});
     L.innerHTML=h}
   var k=Object.keys(sel).filter(function(x){return sel[x]}).length;
   $('rec-count').textContent=k?('已選 '+k+' 筆'):('共 '+a.length+' 筆');
@@ -184,7 +197,7 @@ $('rec-list').onclick=function(e){
 };
 $('rec-all').onclick=function(){var a=load();var all=a.every(function(r){return sel[r.id]});sel={};if(!all)a.forEach(function(r){sel[r.id]=true});renderRec()};
 $('rec-del').onclick=function(){var k=Object.keys(sel).filter(function(x){return sel[x]});if(!k.length)return;
-  openModal('確定要刪除選取的 '+k.length+' 筆紀錄嗎？<br>刪除後無法復原。',function(){store(load().filter(function(r){return !sel[r.id]}));sel={};renderRec()})};
+  openModal('確定刪除選取的 '+k.length+' 筆紀錄？<br>刪除後無法復原。',function(){store(load().filter(function(r){return !sel[r.id]}));sel={};renderRec()})};
 var modalCb=null;
 function openModal(t,cb){$('modal-text').innerHTML=t;modalCb=cb;$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show');modalCb=null}

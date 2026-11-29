@@ -42,13 +42,13 @@
 
 <!-- 搖籤 -->
 <section id="pg-shake" class="page bg-home">
-  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">求籤</h2><span class="bar-sp"></span></header>
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif" id="shake-title">求籤</h2><span class="bar-sp"></span></header>
   <p class="pray" id="pray-text">心中默念<br>所問之事</p>
   <div class="tong-wrap" id="tong-wrap">
     <img class="stick-out" id="stick-out" src="img/stick_v.webp" alt="">
     <img class="tong" id="tong" src="img/tong.webp" alt="">
   </div>
-  <div class="shake-foot">
+  <div class="foot">
     <p class="hint" id="shake-hint">搖一搖手機，或按下面按鈕</p>
     <button class="btn gold big" id="btn-shake">搖籤</button>
   </div>
@@ -56,14 +56,15 @@
 
 <!-- 籤號 -->
 <section id="pg-got" class="page bg-home">
-  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">得籤</h2><span class="bar-sp"></span></header>
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif" id="got-title">得籤</h2><span class="bar-sp"></span></header>
+  <div class="got-label" id="got-label"></div>
   <div class="got-stick">
     <img src="img/stick_v.webp" alt="">
     <div class="got-num serif" id="got-num"></div>
   </div>
-  <div class="shake-foot">
-    <p class="hint">請擲筊，請示神明是否應允</p>
-    <button class="btn gold big" data-go="jiao">擲筊請示</button>
+  <div class="foot">
+    <p class="hint" id="got-hint">請擲筊，請示神明是否應允</p>
+    <button class="btn gold big" id="btn-got">擲筊請示</button>
   </div>
 </section>
 
@@ -78,7 +79,7 @@
     <div class="jr-name serif" id="jr-name">&nbsp;</div>
     <div class="jr-desc" id="jr-desc">雙手合十，心中默念<br>再按「擲筊」</div>
   </div>
-  <div class="shake-foot">
+  <div class="foot">
     <button class="btn gold big" id="btn-jiao">擲筊</button>
   </div>
 </section>
