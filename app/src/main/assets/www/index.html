@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>觀音靈籤</title>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 開啟畫面 -->
+<section id="pg-splash" class="page red show">
+  <div class="splash-box">
+    <img class="splash-img" src="img/frame_icon.webp" alt="">
+    <h1 class="splash-title serif">觀音靈籤</h1>
+    <p class="splash-sub">心誠則靈</p>
+  </div>
+  <p class="credit">作者：ArchieKUO　<span class="ver"></span></p>
+</section>
+
+<!-- 首頁 -->
+<section id="pg-home" class="page bg-home">
+  <div class="home-top">
+    <h1 class="home-title serif">觀音靈籤</h1>
+    <p class="home-sub">一百首 · 誠心祈求</p>
+  </div>
+  <div class="home-btns">
+    <button class="btn gold big" data-go="cat">求籤問事</button>
+    <button class="btn outline big" data-go="today">今日運勢</button>
+    <button class="btn outline big" data-go="records">抽籤紀錄</button>
+  </div>
+  <p class="credit">作者：ArchieKUO　<span class="ver"></span></p>
+</section>
+
+<!-- 問事分類 -->
+<section id="pg-cat" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">所問何事</h2><span class="bar-sp"></span></header>
+  <div class="cat-grid" id="cat-grid"></div>
+  <p class="hint">點一下想問的事情</p>
+</section>
+
+<!-- 搖籤 -->
+<section id="pg-shake" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">求籤</h2><span class="bar-sp"></span></header>
+  <p class="pray" id="pray-text">心中默念<br>所問之事</p>
+  <div class="tong-wrap" id="tong-wrap">
+    <img class="stick-out" id="stick-out" src="img/stick_v.webp" alt="">
+    <img class="tong" id="tong" src="img/tong.webp" alt="">
+  </div>
+  <div class="shake-foot">
+    <p class="hint" id="shake-hint">搖一搖手機，或按下面按鈕</p>
+    <button class="btn gold big" id="btn-shake">搖籤</button>
+  </div>
+</section>
+
+<!-- 籤號 -->
+<section id="pg-got" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">得籤</h2><span class="bar-sp"></span></header>
+  <div class="got-stick">
+    <img src="img/stick_v.webp" alt="">
+    <div class="got-num serif" id="got-num"></div>
+  </div>
+  <div class="shake-foot">
+    <p class="hint">請擲筊，請示神明是否應允</p>
+    <button class="btn gold big" data-go="jiao">擲筊請示</button>
+  </div>
+</section>
+
+<!-- 擲筊 -->
+<section id="pg-jiao" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">擲筊</h2><span class="bar-sp"></span></header>
+  <div class="jiao-area">
+    <div class="jiao j1"><img id="j1" src="img/jiao_flat.webp" alt=""></div>
+    <div class="jiao j2"><img id="j2" src="img/jiao_round.webp" alt=""></div>
+  </div>
+  <div class="jiao-result">
+    <div class="jr-name serif" id="jr-name">&nbsp;</div>
+    <div class="jr-desc" id="jr-desc">雙手合十，心中默念<br>再按「擲筊」</div>
+  </div>
+  <div class="shake-foot">
+    <button class="btn gold big" id="btn-jiao">擲筊</button>
+  </div>
+</section>
+
+<!-- 籤詩 -->
+<section id="pg-result" class="page bg-paper">
+  <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif" id="res-bar">籤詩</h2><span class="bar-sp"></span></header>
+  <div class="scroll" id="res-scroll">
+    <div class="res-head">
+      <div class="res-no serif" id="res-no"></div>
+      <div class="res-grade" id="res-grade"></div>
+      <div class="res-title serif" id="res-title"></div>
+    </div>
+    <div class="poem serif" id="res-poem"></div>
+    <div class="ask-card" id="res-ask"></div>
+    <h3 class="sec serif">白話解說</h3>
+    <p class="para" id="res-mean"></p>
+    <h3 class="sec serif">聖意</h3>
+    <p class="para trad" id="res-sy"></p>
+    <h3 class="sec serif">典故</h3>
+    <p class="para" id="res-story"></p>
+    <h3 class="sec serif">各事指引</h3>
+    <div class="cats" id="res-cats"></div>
+    <p class="note">籤詩為傳統文化，僅供參考<br>重要的事，還請自己仔細判斷</p>
+    <div class="res-btns" id="res-btns">
+      <button class="btn red big" data-go="cat">再求一支</button>
+      <button class="btn outline-red big" data-go="home">回首頁</button>
+    </div>
+  </div>
+</section>
+
+<!-- 今日運勢 -->
+<section id="pg-today" class="page bg-paper">
+  <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif">今日運勢</h2><span class="bar-sp"></span></header>
+  <div class="scroll">
+    <div class="today-date" id="td-date"></div>
+    <div class="res-head">
+      <div class="res-no serif" id="td-no"></div>
+      <div class="res-grade" id="td-grade"></div>
+      <div class="res-title serif" id="td-title"></div>
+    </div>
+    <div class="poem serif" id="td-poem"></div>
+    <div class="yiji" id="td-yiji"></div>
+    <h3 class="sec serif">今日提醒</h3>
+    <p class="para" id="td-mean"></p>
+    <div class="res-btns">
+      <button class="btn red big" id="td-more">看完整籤詩</button>
+      <button class="btn outline-red big" data-go="home">回首頁</button>
+    </div>
+    <p class="note">今日運勢每天一支，同一天看到的都一樣</p>
+  </div>
+</section>
+
+<!-- 抽籤紀錄 -->
+<section id="pg-records" class="page bg-paper">
+  <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif">抽籤紀錄</h2><span class="bar-sp"></span></header>
+  <div class="toolbar">
+    <button class="tb-btn" id="rec-all">全選</button>
+    <span class="tb-count" id="rec-count"></span>
+    <button class="tb-btn danger" id="rec-del">刪除</button>
+  </div>
+  <div class="scroll" id="rec-list"></div>
+</section>
+
+<!-- 確認視窗 -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <p class="modal-text" id="modal-text"></p>
+    <div class="modal-btns">
+      <button class="btn outline-red mid" id="modal-no">取消</button>
+      <button class="btn red mid" id="modal-yes">確定刪除</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
