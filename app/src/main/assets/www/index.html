@@ -29,6 +29,7 @@
   <div class="home-btns">
     <button class="btn gold big" data-go="cat">求籤問事</button>
     <button class="btn outline big" data-go="today">今日運勢</button>
+    <button class="btn outline big" data-go="alm">農民曆</button>
     <button class="btn outline big" data-go="records">抽籤紀錄</button>
   </div>
   <p class="credit">作者：ArchieKUO　<span class="ver"></span></p>
@@ -134,6 +135,28 @@
   </div>
 </section>
 
+
+<!-- 農民曆 -->
+<section id="pg-alm" class="page bg-paper">
+  <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif">農民曆</h2><span class="bar-sp"></span></header>
+  <div class="alm-nav">
+    <button class="nav-btn" id="alm-prev">‹ 前一天</button>
+    <button class="nav-btn mid" id="alm-cal">月曆</button>
+    <button class="nav-btn" id="alm-next">後一天 ›</button>
+  </div>
+  <div class="scroll" id="alm-body"></div>
+</section>
+
+<!-- 農曆月曆 -->
+<section id="pg-cal" class="page cal-page">
+  <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif">農曆月曆</h2><span class="bar-sp"></span></header>
+  <div class="cal-head"><button class="cal-arrow" id="cal-prev" aria-label="上個月">‹</button><b class="serif" id="cal-title"></b><button class="cal-arrow" id="cal-next" aria-label="下個月">›</button></div>
+  <div class="cal-sub" id="cal-sub"></div>
+  <div class="cal" id="cal-grid"></div>
+  <p class="cal-note">大字農曆，小字國曆<br>紅字：初一、十五、節氣、節日</p>
+  <div class="foot"><button class="btn outline-red big" id="cal-today">回到今天</button></div>
+</section>
+
 <!-- 抽籤紀錄 -->
 <section id="pg-records" class="page bg-paper">
   <header class="bar dark"><button class="back" aria-label="返回">‹</button><h2 class="serif">抽籤紀錄</h2><span class="bar-sp"></span></header>
@@ -156,6 +179,10 @@
   </div>
 </div>
 
+<script src="lunar.js"></script>
+<script src="alm_dict.js"></script>
+<script src="alm_text.js"></script>
+<script src="alm.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

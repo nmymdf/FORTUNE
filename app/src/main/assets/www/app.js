@@ -1,8 +1,8 @@
 (function(){
 'use strict';
-var VER='v1.3';
+var VER='v1.4';
 var Q=window.QIAN;
-var CATS=['工作','財運','健康','感情','出門','其他'];
+var CATS=['工作','財運','健康','感情','出門','家宅','買賣','官司','搬家','尋物','考試','其他'];
 var VL=['不宜','待時','宜'];
 var VL_H=['小心','留意','平安'];
 var $=function(id){return document.getElementById(id)};
@@ -42,12 +42,13 @@ function back(){
   var to=stack.pop()||'home';
   if(cur==='result'&&fromFlow){to='home';stack=[]}
   if(cur==='today'){to='home';stack=[]}
+  if(cur==='cal'&&to==='alm'&&calReturn)almDate=calReturn;
   if(['shake','got','jiao'].indexOf(to)>=0){to=mode==='today'?'home':'cat';while(stack.length&&stack[stack.length-1]!=='home')stack.pop()}
   show(to,false);return true;
 }
 window.goBack=function(){return back()?'true':'false'};
 $$('.back').forEach(function(b){b.onclick=back});
-$$('[data-go]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-go');if(g==='home'){stack=[];show('home',false)}else if(g==='today'){startToday()}else show(g)}});
+$$('[data-go]').forEach(function(b){b.onclick=function(){var g=b.getAttribute('data-go');if(g==='home'){stack=[];show('home',false)}else if(g==='today'){startToday()}else if(g==='alm'){var t=new Date();openAlm(t.getFullYear(),t.getMonth()+1,t.getDate())}else show(g)}});
 
 /* ---------- 開啟畫面 ---------- */
 var splashDone=false;
@@ -172,9 +173,10 @@ onShow.today=function(){
 
 /* ---------- 紀錄 ---------- */
 var KEY='gy_records';
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function load(){var a;try{a=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){a=[]}
+  var ch=false;a.forEach(function(r){if(!r.v){if(r.c===5)r.c=11;r.v=2;ch=true}});if(ch)store(a);return a}
 function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
-function saveRecord(n,ci){var a=load();a.unshift({id:Date.now()+''+rnd(1000),ts:Date.now(),n:n,c:ci});store(a)}
+function saveRecord(n,ci){var a=load();a.unshift({id:Date.now()+''+rnd(1000),ts:Date.now(),n:n,c:ci,v:2});store(a)}
 var sel={};
 function renderRec(){
   var a=load(),L=$('rec-list');var ids={};a.forEach(function(r){ids[r.id]=1});Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
@@ -200,6 +202,21 @@ function openModal(t,cb){$('modal-text').innerHTML=t;modalCb=cb;$('modal').class
 function closeModal(){$('modal').classList.remove('show');modalCb=null}
 $('modal-no').onclick=closeModal;
 $('modal-yes').onclick=function(){var cb=modalCb;closeModal();if(cb)cb()};
+
+
+/* ---------- 農民曆 ---------- */
+var almDate=null,calYm=null,calReturn=null;
+function openAlm(y,m,d){almDate=[y,m,d];show('alm')}
+onShow.alm=function(){var b=$('alm-body');try{b.innerHTML=ALM.render(almDate[0],almDate[1],almDate[2])}catch(e){b.innerHTML='<p class="para">農民曆資料讀取失敗</p>'}b.scrollTop=0};
+function stepDay(n){var t=new Date(almDate[0],almDate[1]-1,almDate[2]+n);almDate=[t.getFullYear(),t.getMonth()+1,t.getDate()];onShow.alm()}
+$('alm-prev').onclick=function(){stepDay(-1)};
+$('alm-next').onclick=function(){stepDay(1)};
+$('alm-cal').onclick=function(){calReturn=almDate.slice();calYm=ALM.lunarYm(new Date(almDate[0],almDate[1]-1,almDate[2]));show('cal')};
+onShow.cal=function(){var g=ALM.monthGrid(calYm[0],calYm[1],new Date());$('cal-title').textContent=g.title;$('cal-sub').textContent=g.sub;$('cal-grid').innerHTML=g.cells};
+$('cal-prev').onclick=function(){calYm=ALM.shiftMonth(calYm[0],calYm[1],-1);onShow.cal()};
+$('cal-next').onclick=function(){calYm=ALM.shiftMonth(calYm[0],calYm[1],1);onShow.cal()};
+$('cal-today').onclick=function(){calYm=ALM.lunarYm(new Date());onShow.cal()};
+$('cal-grid').onclick=function(e){var c=e.target.closest('[data-ymd]');if(!c)return;var p=c.getAttribute('data-ymd').split('-').map(Number);openAlm(p[0],p[1],p[2])};
 
 /* ---------- 搖晃 ---------- */
 window.onShake=function(){if(cur==='shake')doShake();else if(cur==='jiao'&&$('btn-jiao').textContent==='擲筊')doJiao()};
