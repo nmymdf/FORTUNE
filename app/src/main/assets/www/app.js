@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='v1.4';
+var VER='v1.5';
 var Q=window.QIAN;
 var CATS=['工作','財運','健康','感情','出門','家宅','買賣','官司','搬家','尋物','考試','其他'];
 var VL=['不宜','待時','宜'];
@@ -70,7 +70,12 @@ function vl(ci,v){return ci===2?VL_H[v]:VL[v]}
 var askCat=0,drawn=0,busy=false,fromFlow=false,mode='ask';
 var grid=$('cat-grid');
 CATS.forEach(function(c,i){var b=document.createElement('button');b.className='cat-btn serif';b.textContent=c;
-  b.onclick=function(){askCat=i;mode='ask';show('shake')};grid.appendChild(b)});
+  b.onclick=function(){askCat=i;mode='ask';
+    var r=askedToday(i);
+    if(r){openModal('今天已經問過「'+CATS[i]+'」了<br>抽到第'+cnum(r.n)+'籤<br><span class="modal-sub">傳統上同一件事，一天只求一次。<br>誠心最重要。</span>',
+      function(){show('shake')},'還是要求','看上次的籤',function(){openResult(r.n,i,false)})}
+    else show('shake')};grid.appendChild(b)});
+function askedToday(ci){var t=new Date(),k=dkey(t);var a=load().filter(function(r){return r.c===ci&&dkey(new Date(r.ts))===k});return a[0]||null}
 
 var onShow={};
 onShow.shake=function(){
@@ -84,8 +89,8 @@ function doShake(){
   if(busy||cur!=='shake')return;busy=true;
   $('btn-shake').style.visibility='hidden';$('shake-hint').textContent='誠心祈求中……';
   $('tong').classList.add('shaking');rattle(1.8);vibrate(1700);
-  drawn=mode==='today'?todayN(new Date()):rnd(100)+1;
-  if(mode==='today')try{localStorage.setItem('gy_today',dkey(new Date()))}catch(e){}
+  drawn=rnd(100)+1;
+  if(mode==='today')setToday(drawn);
   setTimeout(function(){
     $('tong').classList.remove('shaking');
     $('stick-out').classList.add('fly');knock(ac()?AC.currentTime:0,300,.8);vibrate(80);
@@ -101,8 +106,10 @@ onShow.got=function(){
 };
 var gotDone=false;
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function startToday(){mode='today';var d=new Date();var done=false;try{done=localStorage.getItem('gy_today')===dkey(d)}catch(e){}
-  if(done){gotDone=true;drawn=todayN(d);show('got')}else{gotDone=false;show('shake')}}
+function getToday(){try{var o=JSON.parse(localStorage.getItem('gy_today2')||'null');if(o&&o.d===dkey(new Date())&&o.n>=1&&o.n<=100)return o.n}catch(e){}return 0}
+function setToday(n){try{localStorage.setItem('gy_today2',JSON.stringify({d:dkey(new Date()),n:n}))}catch(e){}}
+function startToday(){mode='today';var n=getToday();
+  if(n){gotDone=true;drawn=n;show('got')}else{gotDone=false;show('shake')}}
 
 /* 擲筊 */
 var J={flat:'img/jiao_flat.webp',round:'img/jiao_round.webp'};
@@ -159,9 +166,8 @@ function openResult(n,ci,flow,ts){
 }
 
 /* ---------- 今日運勢 ---------- */
-function todayN(d){var s=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();var h=2166136261;var str='gy'+s;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h%100+1}
 onShow.today=function(){
-  var d=new Date(),n=todayN(d),q=Q[n-1];
+  var d=new Date(),n=getToday()||drawn,q=Q[n-1];
   $('td-date').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'　星期'+WK[d.getDay()];
   fillHead(q,'td');
   var yi=[],dai=[],no=[];q.c.forEach(function(c,i){if(i===2)return;(c[0]===2?yi:c[0]===1?dai:no).push(CATS[i])});
@@ -198,9 +204,10 @@ $('rec-all').onclick=function(){var a=load();var all=a.every(function(r){return 
 $('rec-del').onclick=function(){var k=Object.keys(sel).filter(function(x){return sel[x]});if(!k.length)return;
   openModal('確定刪除選取的 '+k.length+' 筆紀錄？<br>刪除後無法復原。',function(){store(load().filter(function(r){return !sel[r.id]}));sel={};renderRec()})};
 var modalCb=null;
-function openModal(t,cb){$('modal-text').innerHTML=t;modalCb=cb;$('modal').classList.add('show')}
-function closeModal(){$('modal').classList.remove('show');modalCb=null}
-$('modal-no').onclick=closeModal;
+var modalNo=null;
+function openModal(t,cb,yes,no,noCb){$('modal-text').innerHTML=t;modalCb=cb;modalNo=noCb||null;$('modal-yes').textContent=yes||'確定刪除';$('modal-no').textContent=no||'取消';$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show');modalCb=null;modalNo=null}
+$('modal-no').onclick=function(){var cb=modalNo;closeModal();if(cb)cb()};
 $('modal-yes').onclick=function(){var cb=modalCb;closeModal();if(cb)cb()};
 
 
