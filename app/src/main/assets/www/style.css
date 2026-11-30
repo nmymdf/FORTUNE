@@ -23,7 +23,7 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .splash-img{width:min(72vw,46vh);aspect-ratio:1;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5));animation:breathe 2.4s ease-in-out infinite}
 .splash-title{margin-top:2vh;font-size:2.6rem;color:var(--gold);letter-spacing:.4em;text-indent:.4em}
 .splash-sub{font-size:1.3rem;color:var(--cream);letter-spacing:.4em;text-indent:.4em}
-.credit{flex-shrink:0;font-style:italic;color:var(--gold2);font-size:1rem;padding:1.2vh 0 2.4vh;text-align:center;width:100%}
+.credit{flex-shrink:0;font-style:italic;color:var(--gold2);font-size:1.3rem;padding:1.2vh 0 2.4vh;text-align:center;width:100%}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 
 /* 首頁 */
@@ -170,7 +170,7 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .c-yi{color:var(--yi)!important}.c-ji{color:var(--no)!important}
 .term{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-bottom:1px dashed #a3141433}
 .term:last-child{border-bottom:none}
-.term b{font-size:1.15rem;flex-shrink:0;width:4.2em;white-space:nowrap}
+.term b{font-size:1.15rem;flex-shrink:0;min-width:2.4em;white-space:nowrap}
 .term span{font-size:1rem;color:var(--ink);line-height:1.45}
 .kv{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-bottom:1px dashed #a3141433}
 .kv:last-child{border-bottom:none}
@@ -204,3 +204,17 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .cal-page .foot{margin-top:auto}
 .modal-sub{display:block;margin-top:.6rem;font-size:1.05rem;color:#6b4a2a;line-height:1.6}
 .modal .btn{letter-spacing:.08em;text-indent:.08em}
+
+/* 農民曆大字 */
+#pg-alm .box h4{font-size:1.45rem}
+#pg-alm .bd1{font-size:1.3rem}#pg-alm .bd2{font-size:2.3rem}#pg-alm .bd3{font-size:1.2rem}#pg-alm .bd-tag{font-size:1.2rem}
+#pg-alm .box .para,#pg-alm .para.small{font-size:1.25rem}
+#pg-alm .term b{font-size:1.35rem}#pg-alm .term span{font-size:1.2rem}
+#pg-alm .kv b{font-size:1.3rem}#pg-alm .kv b.pz{font-size:1.25rem}#pg-alm .kv span{font-size:1.2rem}
+#pg-alm .shi-r b{font-size:1.25rem}#pg-alm .shi-r span{font-size:1.2rem}#pg-alm .shi-r i{font-size:1.3rem}
+#pg-alm .note{font-size:1.1rem}
+
+.tgrid{display:grid;grid-template-columns:max-content 1fr;column-gap:.7rem}
+.tgrid .term{display:contents}
+.tgrid .term b,.tgrid .term span{padding:.3rem 0;border-bottom:1px dashed #a3141433;width:auto;min-width:0}
+.tgrid .term:last-child b,.tgrid .term:last-child span{border-bottom:none}

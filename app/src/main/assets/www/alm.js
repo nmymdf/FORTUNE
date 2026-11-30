@@ -102,13 +102,13 @@ function render(y,m,d){
   var I=info(y,m,d),h='';
   h+='<div class="big-date"><div class="bd1">'+y+'/'+m+'/'+d+'　星期'+I.wk+'</div>';
   h+='<div class="bd2 serif">農曆'+I.lm+I.ld+'</div>';
-  h+='<div class="bd3">'+I.gzY+'年（屬'+I.zodiac+'）'+I.gzM+'月 '+I.gzD+'日</div>';
+  h+='<div class="bd3">'+I.gzY+'年（屬'+I.zodiac+'）</div><div class="bd3">'+I.gzM+'月　'+I.gzD+'日</div>';
   var tags=[];if(I.jq)tags.push(I.jq+(I.jqTime?'（'+I.jqTime+'）':''));I.fest.forEach(function(f){tags.push(f[0])});if(!I.fest.length&&I.shuo)tags.push('初一');if(!I.fest.length&&I.wang)tags.push('十五');
   if(tags.length)h+='<div class="bd-tag">'+tags.join('　')+'</div>';
   h+='</div>';
   h+='<div class="box"><h4 class="serif">今日總評</h4><p class="para">'+esc(summary(I))+'</p></div>';
-  h+='<div class="box"><h4 class="serif c-yi">宜</h4>'+termRows(I.yi,'c-yi')+'</div>';
-  h+='<div class="box"><h4 class="serif c-ji">忌</h4>'+termRows(I.ji,'c-ji')+'</div>';
+  h+='<div class="box"><h4 class="serif c-yi">宜</h4><div class="tgrid">'+termRows(I.yi,'c-yi')+'</div></div>';
+  h+='<div class="box"><h4 class="serif c-ji">忌</h4><div class="tgrid">'+termRows(I.ji,'c-ji')+'</div></div>';
   h+='<div class="box"><h4 class="serif">沖煞</h4><div class="kv"><b>沖'+I.chongSx+'</b><span>'+I.chongGz+'年出生、屬'+I.chongSx+'的人，今天做事宜低調，避免爭執、冒險，重要的事可以改天。</span></div>'+
      '<div class="kv"><b>煞'+I.sha+'</b><span>今天重要的事，避免往'+I.sha+'方進行。</span></div></div>';
   var good=I.shi.filter(function(s){return s.luck==='吉'}).map(function(s){return s.z}).join('、');
