@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='v1.2';
+var VER='v1.3';
 var Q=window.QIAN;
 var CATS=['工作','財運','健康','感情','出門','其他'];
 var VL=['不宜','待時','宜'];
@@ -164,10 +164,7 @@ onShow.today=function(){
   $('td-date').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'　星期'+WK[d.getDay()];
   fillHead(q,'td');
   var yi=[],dai=[],no=[];q.c.forEach(function(c,i){if(i===2)return;(c[0]===2?yi:c[0]===1?dai:no).push(CATS[i])});
-  var h='';
-  if(yi.length)h+='<div class="yj"><div class="yj-k v2 serif">宜</div><div class="yj-v">'+yi.join('、')+'</div></div>';
-  if(dai.length)h+='<div class="yj"><div class="yj-k v1 serif">緩</div><div class="yj-v">'+dai.join('、')+'</div></div>';
-  if(no.length)h+='<div class="yj"><div class="yj-k v0 serif">忌</div><div class="yj-v">'+no.join('、')+'</div></div>';
+  var h='';[['宜','v2',yi],['緩','v1',dai],['忌','v0',no]].forEach(function(g){h+='<div class="yj"><div class="yj-k '+g[1]+' serif">'+g[0]+'</div><div class="yj-v">'+(g[2].length?g[2].join('<br>'):'—')+'</div></div>'});
   $('td-yiji').innerHTML=h;
   $('td-mean').textContent=q.m;
   $('td-more').onclick=function(){openResult(n,-1,false)};
