@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='v1.1';
+var VER='v1.2';
 var Q=window.QIAN;
 var CATS=['工作','財運','健康','感情','出門','其他'];
 var VL=['不宜','待時','宜'];
