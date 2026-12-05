@@ -1,6 +1,7 @@
 (function(){
 'use strict';
-var VER='v1.6';
+var VER='v1.7';
+var onShow={};
 var Q=window.QIAN;
 var CATS=['工作','財運','健康','感情','出門','家宅','買賣','官司','搬家','尋物','考試','其他'];
 var VL=['不宜','待時','宜'];
@@ -73,15 +74,21 @@ CATS.forEach(function(c,i){var b=document.createElement('button');b.className='c
   b.onclick=function(){askCat=i;mode='ask';
     var r=askedToday(i);
     if(r){openModal('今天已經問過「'+CATS[i]+'」了<br>抽到第'+cnum(r.n)+'籤<br><span class="modal-sub">傳統上同一件事，一天只求一次。<br>誠心最重要。</span>',
-      function(){show('shake')},'還是要求','看上次的籤',function(){openResult(r.n,i,false)})}
-    else show('shake')};grid.appendChild(b)});
+      function(){goSub(i)},'還是要求','看上次的籤',function(){openResult(r.n,i,false,r.s)})}
+    else goSub(i)};grid.appendChild(b)});
+var askSub=-1;
+function goSub(i){askCat=i;askSub=-1;if(window.SUBS&&SUBS[i])show('sub');else show('shake')}
+function askLabel(ci,si){return CATS[ci]+((si>=0&&SUBS[ci])?'．'+SUBS[ci][si][0]:'')}
+onShow.sub=function(){$('sub-title').textContent=CATS[askCat];var g=$('sub-grid');g.innerHTML='';
+  SUBS[askCat].forEach(function(s,k){var b=document.createElement('button');b.className='cat-btn serif';b.textContent=s[0];b.onclick=function(){askSub=k;show('shake')};g.appendChild(b)});
+  var a=document.createElement('button');a.className='cat-btn serif sub-all';a.textContent='整體運勢';a.onclick=function(){askSub=-1;show('shake')};g.appendChild(a)};
 function askedToday(ci){var t=new Date(),k=dkey(t);var a=load().filter(function(r){return r.c===ci&&dkey(new Date(r.ts))===k});return a[0]||null}
 
-var onShow={};
 onShow.shake=function(){
   var d=new Date();
-  if(mode==='today'){$('shake-title').textContent='今日運勢';$('pray-text').innerHTML=(d.getMonth()+1)+'/'+d.getDate()+'　星期'+WK[d.getDay()]+'<br><b>誠心祈求今日平安</b>';$('btn-shake').textContent='求今日籤'}
-  else{$('shake-title').textContent='求籤';$('pray-text').innerHTML='心中默念所問之事<br><b>'+CATS[askCat]+'</b>';$('btn-shake').textContent='搖籤'}
+  var u=getUser(),who=u.name?'弟子 '+esc(u.name)+' ':'';
+  if(mode==='today'){$('shake-title').textContent='今日運勢';$('pray-text').innerHTML=(who?who+'<br>':(d.getMonth()+1)+'/'+d.getDate()+'　星期'+WK[d.getDay()]+'<br>')+'<b>誠心祈求今日平安</b>';$('btn-shake').textContent='求今日籤'}
+  else{$('shake-title').textContent='求籤';$('pray-text').innerHTML=(who?who+'心中默念':'心中默念所問之事')+'<br><b>'+askLabel(askCat,askSub)+'</b>';$('btn-shake').textContent='搖籤'}
   $('stick-out').className='stick-out';$('tong').className='tong';
   $('btn-shake').style.visibility='visible';$('shake-hint').textContent='搖一搖手機，或按下面按鈕';
 };
@@ -129,7 +136,7 @@ function doJiao(){
     busy=false;var nm=$('jr-name');nm.classList.remove('pop');void nm.offsetWidth;nm.classList.add('pop');
     if(a!==b){
       nm.textContent='聖筊';$('jr-desc').innerHTML='一平一凸，神明應允';bell();vibrate([0,120,80,120]);
-      $('btn-jiao').textContent='看籤詩';$('btn-jiao').onclick=function(){openResult(drawn,askCat,true)};
+      $('btn-jiao').textContent='看籤詩';$('btn-jiao').onclick=function(){openResult(drawn,askCat,true,askSub)};
     }else if(a===1){
       nm.textContent='笑筊';$('jr-desc').innerHTML='兩面皆平，神明笑而不答<br>請重新求籤';
       $('btn-jiao').textContent='重新求籤';$('btn-jiao').onclick=function(){show('shake',false)};
@@ -147,12 +154,14 @@ function fillHead(q,pre){
   $(pre+'-title').textContent=q.t;
   $(pre+'-poem').innerHTML=q.p.map(function(l){return '<span>'+l+'</span>'}).join('');
 }
-function openResult(n,ci,flow,ts){
-  var q=Q[n-1];fromFlow=!!flow;
+function openResult(n,ci,flow,si){
+  var q=Q[n-1];fromFlow=!!flow;if(si===undefined||si===null||!(ci>=0&&SUBS[ci]))si=-1;
   fillHead(q,'res');
   $('res-bar').textContent='第'+cnum(n)+'籤';
   var v=ci>=0?q.c[ci][0]:0;
-  $('res-ask').innerHTML=(ci>=0?'<div class="ask-q">所問：'+CATS[ci]+'</div><div class="ask-v v'+v+' serif">'+vl(ci,v)+'</div><div class="ask-t">'+q.c[ci][1]+'</div>':'');
+  var adv=ci>=0?(si>=0?SUBS[ci][si][1][v]:ADV[ci][v][n%2]):'';
+  $('res-ask').innerHTML=(ci>=0?'<div class="ask-q">所問：'+askLabel(ci,si)+'</div><div class="ask-v v'+v+' serif">'+vl(ci,v)+'</div><div class="ask-t">'+q.c[ci][1]+'</div><div class="adv"><b>具體建議：</b>'+adv+'</div>':'');
+  $('res-lines').innerHTML=q.p.map(function(l,i){return '<div class="line"><b>'+l+'</b><span>'+q.w[i]+'</span></div>'}).join('');
   $('res-ask').style.display=ci>=0?'':'none';
   $('res-mean').textContent=q.m;
   $('res-sy').innerHTML=q.sy.join('<br>');
@@ -160,7 +169,7 @@ function openResult(n,ci,flow,ts){
   var h='';q.c.forEach(function(c,i){h+='<div class="cat-row"><div class="cat-name">'+CATS[i]+'</div><div class="cat-body"><span class="cat-chip bg'+c[0]+'">'+vl(i,c[0])+'</span><div class="cat-text">'+c[1]+'</div></div></div>'});
   $('res-cats').innerHTML=h;
   $('res-btns').style.display='';
-  if(flow){saveRecord(n,ci);stack=['home']}
+  if(flow){saveRecord(n,ci,si);stack=['home']}
   show('result',!flow);
   $('res-scroll').scrollTop=0;
 }
@@ -174,6 +183,7 @@ onShow.today=function(){
   var h='';[['宜','v2',yi],['緩','v1',dai],['忌','v0',no]].forEach(function(g){h+='<div class="yj"><div class="yj-k '+g[1]+' serif">'+g[0]+'</div><div class="yj-v">'+(g[2].length?g[2].join('<br>'):'—')+'</div></div>'});
   $('td-yiji').innerHTML=h;
   $('td-mean').textContent=q.m;
+  $('td-lines').innerHTML=q.p.map(function(l,i){return '<div class="line"><b>'+l+'</b><span>'+q.w[i]+'</span></div>'}).join('');
   $('td-more').onclick=function(){openResult(n,-1,false)};
 };
 
@@ -182,13 +192,13 @@ var KEY='gy_records';
 function load(){var a;try{a=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){a=[]}
   var ch=false;a.forEach(function(r){if(!r.v){if(r.c===5)r.c=11;r.v=2;ch=true}});if(ch)store(a);return a}
 function store(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
-function saveRecord(n,ci){var a=load();a.unshift({id:Date.now()+''+rnd(1000),ts:Date.now(),n:n,c:ci,v:2});store(a)}
+function saveRecord(n,ci,si){var a=load();a.unshift({id:Date.now()+''+rnd(1000),ts:Date.now(),n:n,c:ci,s:(si>=0?si:-1),v:2});store(a)}
 var sel={};
 function renderRec(){
   var a=load(),L=$('rec-list');var ids={};a.forEach(function(r){ids[r.id]=1});Object.keys(sel).forEach(function(k){if(!ids[k])delete sel[k]});
   if(!a.length){L.innerHTML='<div class="empty">還沒有抽籤紀錄<br>求籤之後會自動記在這裡</div>'}
   else{var h='';a.forEach(function(r){var q=Q[r.n-1];var on=sel[r.id];
-    h+='<div class="rec" data-id="'+r.id+'"><div class="rec-ck'+(on?' on':'')+'" data-ck="'+r.id+'">'+(on?'✓':'')+'</div><div class="rec-main" data-open="'+r.id+'"><div class="rec-l1">'+fmtDate(new Date(r.ts))+'<span class="chip g-'+q.g+'">'+q.g+'</span></div><div class="rec-l2 serif">'+CATS[r.c]+'　第'+cnum(r.n)+'籤</div></div><div class="rec-go" data-open="'+r.id+'">›</div></div>'});
+    h+='<div class="rec" data-id="'+r.id+'"><div class="rec-ck'+(on?' on':'')+'" data-ck="'+r.id+'">'+(on?'✓':'')+'</div><div class="rec-main" data-open="'+r.id+'"><div class="rec-l1">'+fmtDate(new Date(r.ts))+'<span class="chip g-'+q.g+'">'+q.g+'</span></div><div class="rec-l2 serif">第'+cnum(r.n)+'籤</div><div class="rec-l3">'+askLabel(r.c,r.s>=0?r.s:-1)+'</div></div><div class="rec-go" data-open="'+r.id+'">›</div></div>'});
     L.innerHTML=h}
   var k=Object.keys(sel).filter(function(x){return sel[x]}).length;
   $('rec-count').textContent=k?('已選 '+k+' 筆'):('共 '+a.length+' 筆');
@@ -198,7 +208,7 @@ function renderRec(){
 onShow.records=function(){renderRec()};
 $('rec-list').onclick=function(e){
   var t=e.target.closest('[data-ck]');if(t){var id=t.getAttribute('data-ck');sel[id]=!sel[id];renderRec();return}
-  var o=e.target.closest('[data-open]');if(o){var id2=o.getAttribute('data-open');var r=load().filter(function(x){return x.id===id2})[0];if(r)openResult(r.n,r.c,false)}
+  var o=e.target.closest('[data-open]');if(o){var id2=o.getAttribute('data-open');var r=load().filter(function(x){return x.id===id2})[0];if(r)openResult(r.n,r.c,false,r.s)}
 };
 $('rec-all').onclick=function(){var a=load();var all=a.every(function(r){return sel[r.id]});sel={};if(!all)a.forEach(function(r){sel[r.id]=true});renderRec()};
 $('rec-del').onclick=function(){var k=Object.keys(sel).filter(function(x){return sel[x]});if(!k.length)return;
@@ -211,10 +221,42 @@ $('modal-no').onclick=function(){var cb=modalNo;closeModal();if(cb)cb()};
 $('modal-yes').onclick=function(){var cb=modalCb;closeModal();if(cb)cb()};
 
 
+
+/* ---------- 弟子資料 ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function getUser(){try{var o=JSON.parse(localStorage.getItem('gy_user')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function putUser(o){try{localStorage.setItem('gy_user',JSON.stringify(o))}catch(e){}}
+function zodiacOf(u){if(!u||!u.y)return null;try{var l=Solar.fromYmd(u.y,u.m,u.d).getLunar();return {gz:l.getYearInGanZhi(),sx:(ALMD.S2T[l.getYearShengXiao()]||l.getYearShengXiao())}}catch(e){return null}}
+var meIds=['me-name','me-y','me-m','me-d'];
+function meValidate(){
+  var y=$('me-y').value.trim(),m=$('me-m').value.trim(),d=$('me-d').value.trim(),err='';
+  ['me-y','me-m','me-d'].forEach(function(id){$(id).classList.remove('bad')});
+  var u=getUser();u.name=$('me-name').value.trim();
+  if(!y&&!m&&!d){delete u.y;delete u.m;delete u.d;putUser(u);showZod(null);$('me-err').textContent='';return}
+  var ny=+y,nm=+m,nd=+d,now=new Date().getFullYear();
+  if(y.length===4&&(ny<1900||ny>now)){$('me-y').classList.add('bad');err='年份請填 1900～'+now+' 的西元年'}
+  if(m&&(nm<1||nm>12)){$('me-m').classList.add('bad');err=err||'月份請填 1～12'}
+  if(d&&y.length===4&&m&&!err){var dim=new Date(ny,nm,0).getDate();if(nd<1||nd>dim){$('me-d').classList.add('bad');err='這個月只有 '+dim+' 天'}}
+  else if(d&&(nd<1||nd>31)){$('me-d').classList.add('bad');err=err||'日期請填 1～31'}
+  $('me-err').textContent=err;
+  if(err||y.length!==4||!m||!d){putUser(u);showZod(null);return}
+  u.y=ny;u.m=nm;u.d=nd;putUser(u);showZod(u);
+}
+function showZod(u){var z=zodiacOf(u);$('me-zod').textContent=z?'農曆'+z.gz+'年　屬'+z.sx:''}
+onShow.me=function(){var u=getUser();$('me-name').value=u.name||'';$('me-y').value=u.y||'';$('me-m').value=u.m||'';$('me-d').value=u.d||'';
+  ['me-y','me-m','me-d'].forEach(function(id){$(id).classList.remove('bad')});$('me-err').textContent='';showZod(u)};
+meIds.forEach(function(id,i){var el=$(id);
+  el.addEventListener('input',function(){if(id!=='me-name')el.value=el.value.replace(/[^0-9]/g,'');meValidate()});
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(i<meIds.length-1)$(meIds[i+1]).focus();else el.blur()}})});
+/* 首頁：沖生肖提醒 */
+function userSx(){var z=zodiacOf(getUser());return z?z.sx:''}
+onShow.home=function(){var t=$('chong-tip'),sx=userSx();t.classList.remove('on');if(!sx)return;
+  try{var d=new Date(),I=ALM.info(d.getFullYear(),d.getMonth()+1,d.getDate());if(I.chongSx===sx){t.textContent='今日沖屬'+sx+'，凡事低調為宜';t.classList.add('on')}}catch(e){}};
+
 /* ---------- 農民曆 ---------- */
 var almDate=null,calYm=null,calReturn=null;
 function openAlm(y,m,d){almDate=[y,m,d];show('alm')}
-onShow.alm=function(){var b=$('alm-body');try{b.innerHTML=ALM.render(almDate[0],almDate[1],almDate[2])}catch(e){b.innerHTML='<p class="para">農民曆資料讀取失敗</p>'}b.scrollTop=0};
+onShow.alm=function(){var b=$('alm-body');window.USER_SX=userSx();try{b.innerHTML=ALM.render(almDate[0],almDate[1],almDate[2])}catch(e){b.innerHTML='<p class="para">農民曆資料讀取失敗</p>'}b.scrollTop=0};
 function stepDay(n){var t=new Date(almDate[0],almDate[1]-1,almDate[2]+n);almDate=[t.getFullYear(),t.getMonth()+1,t.getDate()];onShow.alm()}
 $('alm-prev').onclick=function(){stepDay(-1)};
 $('alm-next').onclick=function(){stepDay(1)};

@@ -25,6 +25,7 @@
     <h1 class="home-title serif">觀音靈籤</h1>
     <p class="home-sub">一百首 · 誠心祈求</p>
   </div>
+  <div class="chong-tip" id="chong-tip"></div>
   <img class="home-guanyin" src="img/frame_icon.webp" alt="">
   <div class="home-btns">
     <button class="btn gold big" data-go="cat">求籤問事</button>
@@ -32,7 +33,26 @@
     <button class="btn outline big" data-go="alm">農民曆</button>
     <button class="btn outline big" data-go="records">抽籤紀錄</button>
   </div>
-  <p class="credit">作者：ArchieKUO　<span class="ver"></span></p>
+  <p class="credit home-credit">作者：ArchieKUO　<span class="ver"></span></p>
+  <button class="me-link" data-go="me">弟子資料</button>
+</section>
+
+<!-- 弟子資料 -->
+<section id="pg-me" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">弟子資料</h2><span class="bar-sp"></span></header>
+  <div class="form">
+    <div class="f-row"><label for="me-name">姓名</label><input class="f-in" id="me-name" type="text" maxlength="12" enterkeyhint="next" autocomplete="off"></div>
+    <div class="f-row"><label>國曆生日</label>
+      <div class="f-date">
+        <div class="f-cell"><input class="f-in num" id="me-y" type="text" inputmode="numeric" maxlength="4" enterkeyhint="next" placeholder="1955"><span>年</span></div>
+        <div class="f-cell"><input class="f-in num" id="me-m" type="text" inputmode="numeric" maxlength="2" enterkeyhint="next" placeholder="8"><span>月</span></div>
+        <div class="f-cell"><input class="f-in num" id="me-d" type="text" inputmode="numeric" maxlength="2" enterkeyhint="done" placeholder="16"><span>日</span></div>
+      </div>
+      <div class="f-err" id="me-err"></div>
+    </div>
+    <div class="f-zod serif" id="me-zod"></div>
+    <p class="f-note">填好會自動存，<br>只存在這支手機裡。<br>求籤時會稟報姓名，<br>遇到沖你生肖的日子會提醒。</p>
+  </div>
 </section>
 
 <!-- 問事分類 -->
@@ -40,6 +60,14 @@
   <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif">所問何事</h2><span class="bar-sp"></span></header>
   <div class="cat-grid" id="cat-grid"></div>
   <p class="hint">點一下想問的事情</p>
+</section>
+
+<!-- 細項 -->
+<section id="pg-sub" class="page bg-home">
+  <header class="bar"><button class="back" aria-label="返回">‹</button><h2 class="serif" id="sub-title"></h2><span class="bar-sp"></span></header>
+  <p class="hint sub-q">想問哪一方面？</p>
+  <div class="sub-grid" id="sub-grid"></div>
+  <p class="hint" style="padding-bottom:3vh">點一下就進入求籤</p>
 </section>
 
 <!-- 搖籤 -->
@@ -97,6 +125,8 @@
     </div>
     <div class="poem serif" id="res-poem"></div>
     <div class="ask-card" id="res-ask"></div>
+    <h3 class="sec serif">逐句白話</h3>
+    <div class="lines" id="res-lines"></div>
     <h3 class="sec serif">白話解說</h3>
     <p class="para" id="res-mean"></p>
     <h3 class="sec serif">聖意</h3>
@@ -125,6 +155,8 @@
     </div>
     <div class="poem serif" id="td-poem"></div>
     <div class="yiji" id="td-yiji"></div>
+    <h3 class="sec serif">逐句白話</h3>
+    <div class="lines" id="td-lines"></div>
     <h3 class="sec serif">今日提醒</h3>
     <p class="para" id="td-mean"></p>
     <div class="res-btns">
@@ -184,6 +216,7 @@
 <script src="alm_text.js"></script>
 <script src="alm.js"></script>
 <script src="data.js"></script>
+<script src="advice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

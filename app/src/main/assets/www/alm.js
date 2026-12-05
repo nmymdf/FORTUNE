@@ -110,7 +110,7 @@ function render(y,m,d){
   h+='<div class="box"><h4 class="serif c-yi">宜</h4><div class="tgrid">'+termRows(I.yi,'c-yi')+'</div></div>';
   h+='<div class="box"><h4 class="serif c-ji">忌</h4><div class="tgrid">'+termRows(I.ji,'c-ji')+'</div></div>';
   h+='<div class="box"><h4 class="serif">沖煞</h4><div class="kv"><b>沖'+I.chongSx+'</b><span>'+I.chongGz+'年出生、屬'+I.chongSx+'的人，今天做事宜低調，避免爭執、冒險，重要的事可以改天。</span></div>'+
-     '<div class="kv"><b>煞'+I.sha+'</b><span>今天重要的事，避免往'+I.sha+'方進行。</span></div></div>';
+     '<div class="kv"><b>煞'+I.sha+'</b><span>今天重要的事，避免往'+I.sha+'方進行。</span></div>'+(window.USER_SX&&window.USER_SX===I.chongSx?'<div class="kv me-chong"><b>提醒</b><span>你屬'+I.chongSx+'，今天正好被沖，凡事多留意、低調行事。</span></div>':'')+'</div>';
   var good=I.shi.filter(function(s){return s.luck==='吉'}).map(function(s){return s.z}).join('、');
   h+='<div class="box"><h4 class="serif">時辰吉凶</h4><p class="para small">吉時：'+good+'。重要的事，可以挑吉時進行。</p><div class="shi">';
   I.shi.forEach(function(s){h+='<div class="shi-r"><b>'+s.z+'時</b><span>'+s.a+'–'+s.b+'</span><i class="'+(s.luck==='吉'?'c-yi':'c-ji')+'">'+s.luck+'</i></div>'});
